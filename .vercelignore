@@ -1,0 +1,5 @@
+# Vercel can't run PHP: never upload the form backend, the page builder or docs there
+api/
+_source/
+README.md
+.htaccess

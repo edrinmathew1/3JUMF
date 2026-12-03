@@ -166,7 +166,9 @@
   toTop && toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
 
   // Pause the sky animations when it's off screen
-  if (sky) new IntersectionObserver(([en]) => sky.classList.toggle('paused', !en.isIntersecting)).observe(sky);
+  let skyVisible = true;
+  const pauseSky = () => sky && sky.classList.toggle('paused', !skyVisible || body.classList.contains('menu-open'));
+  if (sky) new IntersectionObserver(([en]) => { skyVisible = en.isIntersecting; pauseSky(); }).observe(sky);
   const mq = $('.marquee');
   if (mq) new IntersectionObserver(([en]) => mq.classList.toggle('paused', !en.isIntersecting)).observe(mq);
 
@@ -194,14 +196,39 @@
 
   /* ---------- Mobile menu ---------- */
   const burger = $('#burger');
-  const setMenu = open => {
+  const setMenu = (open, instant) => {
+    if (instant) body.classList.add('menu-instant');
     body.classList.toggle('menu-open', open);
     burger.setAttribute('aria-expanded', open);
     burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     if (open) hdr.classList.remove('hide');
+    pauseSky();
+    if (instant) requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove('menu-instant')));
   };
   burger.addEventListener('click', () => setMenu(!body.classList.contains('menu-open')));
   addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+  // Tapping a link in the open mobile menu: let the menu glide shut first, then change page.
+  // (Otherwise the page-change snapshot captures the open menu and it lingers over the new page.)
+  $$('#nav a').forEach(a => a.addEventListener('click', e => {
+    if (!body.classList.contains('menu-open') || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    const url = new URL(a.href, location.href);
+    e.preventDefault();
+    setMenu(false);
+    if (url.pathname === location.pathname && url.hash) { setTimeout(() => location.hash = url.hash, 260); return; }
+    setTimeout(() => { location.href = url.href; }, reduce ? 0 : 260);
+  }));
+
+  // Page-change animation: skip it on low-end devices / reduced motion; never snapshot an open menu
+  addEventListener('pageswap', e => {
+    if (body.classList.contains('menu-open')) setMenu(false, true);
+    if (e.viewTransition && (doc.classList.contains('lite') || reduce)) e.viewTransition.skipTransition();
+  });
+  addEventListener('pagereveal', e => {
+    if (e.viewTransition && (doc.classList.contains('lite') || reduce)) e.viewTransition.skipTransition();
+  });
+  // Coming back with the Back button (page restored from cache): make sure the menu is shut
+  addEventListener('pageshow', e => { if (e.persisted) setMenu(false, true); });
 
   /* ---------- Tabs ---------- */
   $$('[role="tablist"]').forEach(list => {
@@ -247,50 +274,98 @@
   const sel = $('#interest');
   if (topic && sel) [...sel.options].forEach(o => { if (o.value.toLowerCase() === topic.toLowerCase()) sel.value = o.value; });
 
-  /* ---------- Forms (contact + careers) ---------- */
+  /* ---------- Forms (contact, careers, newsletter) ----------
+     Talks to api/send.php: fetches a signed single-use token when the visitor starts typing,
+     validates in the browser first (the server validates again), and shows the server's messages. */
   const rules = {
-    name: v => v.trim().length > 1 || 'Please enter your name.',
-    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || 'Please enter a valid email.',
-    phone: v => !v.trim() || /^[+\d][\d\s-]{6,}$/.test(v.trim()) || 'Please check the number.',
-    message: v => v.trim().length > 4 || 'Please add a short message.',
+    name: v => (v.trim().length > 1 && v.trim().length <= 80 && /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u.test(v.trim())) || 'Please enter your name (letters only).',
+    email: v => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) && v.length <= 254) || 'Please enter a valid email.',
+    phone: v => !v.trim() || /^\+?[0-9 ()\-]{7,20}$/.test(v.trim()) || 'Please check the number.',
+    message: v => (v.trim().length > 4 && v.length <= 3000) || (v.length > 3000 ? 'Please keep it under 3000 characters.' : 'Please add a short message.'),
     role: v => !!v || 'Please choose an option.'
   };
   $$('form[data-form]').forEach(form => {
     const status = $('.status', form);
+    const endpoint = form.dataset.endpoint;
+    let token = null, tokenAt = 0, tokenReq = null;
+
+    // Fetch a form token once the visitor starts filling the form (tokens last 2 hours)
+    const getToken = async (fresh = false) => {
+      if (!endpoint) return null;
+      if (!fresh && token && Date.now() - tokenAt < 100 * 60 * 1000) return token;
+      if (!fresh && tokenReq) return tokenReq;
+      tokenReq = fetch(endpoint + '?action=token', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+        .then(r => r.json()).then(j => { if (j.ok) { token = j.token; tokenAt = Date.now(); } return token; })
+        .catch(() => null).finally(() => { tokenReq = null; });
+      return tokenReq;
+    };
+    form.addEventListener('focusin', () => { if (!token) getToken(); }, { once: true });
+
+    const setErr = (i, res) => {
+      const w = i.closest('.f'); if (!w) return;
+      w.classList.toggle('err', res !== true);
+      let m = $('.msg', w);
+      if (!m) { m = document.createElement('span'); m.className = 'msg'; w.append(m); }
+      m.textContent = res === true ? '' : res;
+      i.setAttribute('aria-invalid', res !== true);
+    };
     const check = i => {
       let res = true;
-      if (rules[i.name]) res = rules[i.name](i.value);
-      if (i.type === 'file' && i.files[0]) {
+      if (i.type === 'checkbox') res = !i.required || i.checked || 'Please tick this box so we can reply.';
+      else if (rules[i.name]) res = rules[i.name](i.value);
+      if (i.type === 'file') {
         const f = i.files[0];
-        if (f.size > 5 * 1024 * 1024) res = 'File must be under 5 MB.';
-        else if (!/\.(pdf|docx?)$/i.test(f.name)) res = 'Please upload a PDF or Word file.';
+        if (i.required && !f) res = 'Please attach your CV.';
+        else if (f && f.size > 5 * 1024 * 1024) res = 'File must be under 5 MB.';
+        else if (f && !/\.(pdf|docx?)$/i.test(f.name)) res = 'Please upload a PDF or Word file.';
       }
-      if (i.type === 'file' && i.required && !i.files[0]) res = 'Please attach your CV.';
-      const w = i.closest('.f'); if (!w) return res === true;
-      w.classList.toggle('err', res !== true);
-      $('.msg', w).textContent = res === true ? '' : res;
-      i.setAttribute('aria-invalid', res !== true);
+      setErr(i, res);
       return res === true;
     };
-    $$('input,textarea,select', form).forEach(i => i.addEventListener(i.type === 'file' ? 'change' : 'blur', () => check(i)));
+    $$('input,textarea,select', form).forEach(i => i.addEventListener(i.type === 'file' || i.type === 'checkbox' ? 'change' : 'blur', () => check(i)));
+
+    const say = (msg, kind) => { status.className = 'status' + (kind ? ' ' + kind : ''); status.textContent = msg; };
+
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      const fields = $$('input:not(.hp),textarea,select', form);
-      const ok = fields.map(check).every(Boolean);
-      status.className = 'status';
-      if (!ok) { status.textContent = 'Please fix the highlighted fields.'; status.classList.add('bad');
-        fields.find(f => f.getAttribute('aria-invalid') === 'true')?.focus(); return; }
-      if ($('.hp', form).value) return;
-      const endpoint = form.dataset.endpoint;
-      if (!endpoint) { status.textContent = 'This form is not connected to an inbox yet, so nothing was sent.'; status.classList.add('bad'); return; }
+      const fields = $$('input:not(.hp):not([type=hidden]),textarea,select', form);
+      if (!fields.map(check).every(Boolean)) {
+        say('Please fix the highlighted fields.', 'bad');
+        fields.find(f => f.getAttribute('aria-invalid') === 'true')?.focus();
+        return;
+      }
+      if (!endpoint) { say('This form is not connected yet, so nothing was sent.', 'bad'); return; }
       const btn = $('button[type="submit"]', form);
-      btn.disabled = true; status.textContent = 'Sending…';
+      btn.disabled = true; say('Sending…');
+
+      const post = async (retry) => {
+        const t = await getToken();
+        if (!t) throw new Error('offline');
+        const fd = new FormData(form); fd.set('_token', t);
+        const r = await fetch(endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        let j = {}; try { j = await r.json(); } catch (_) {}
+        token = null; // tokens are single use
+        // Expired token, or sent faster than a human could: wait / refresh once, then retry automatically
+        if (retry && (j.code === 'token' || j.code === 'too_fast')) {
+          if (j.code === 'too_fast') await new Promise(res => setTimeout(res, (+r.headers.get('Retry-After') || 2) * 1000));
+          await getToken(true);
+          return post(false);
+        }
+        return { r, j };
+      };
+
       try {
-        const r = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-        if (!r.ok) throw new Error(r.status);
-        form.reset(); status.textContent = 'Thank you, your message has been sent. We will reply soon.'; status.classList.add('ok');
+        const { r, j } = await post(true);
+        if (r.ok && j.ok) {
+          form.reset(); $$('.f', form).forEach(w => w.classList.remove('err'));
+          say(j.message || 'Thank you, your message has been sent.', 'ok');
+        } else {
+          if (j.errors) Object.entries(j.errors).forEach(([k, m]) => { const i = form.elements[k]; if (i && i.closest) setErr(i, m); });
+          say(j.message || 'Something went wrong. Please try again.', 'bad');
+          if (j.errors) fields.find(f => f.getAttribute('aria-invalid') === 'true')?.focus();
+        }
       } catch (err) {
-        status.textContent = 'Something went wrong sending your message. Please try again.'; status.classList.add('bad');
+        say('We could not reach the server. Please check your connection and try again.', 'bad');
       } finally { btn.disabled = false; }
     });
   });

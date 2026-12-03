@@ -42,8 +42,8 @@ def scene(lanterns=14, floaters=4, stars=28, sun_x="78%"):
       <div class="wave w1">{wave(26, "#3E73D6")}</div>
       <div class="wave w2">{wave(34, "#2152B8", "#8FB6F0")}</div>
       <div class="wave w3">{wave(22, "#13215A", "#3E73D6")}</div>
-    </div>
-    <div class="glint" style="--sx:{sun_x}" aria-hidden="true"></div>'''
+      <div class="glint" style="--sx:{sun_x}"></div>
+    </div>'''
 
 
 def banner(title, lede, crumb, links=()):
@@ -150,10 +150,76 @@ PAGES = {
                          banner=("Let's <span class=\"warm\">talk</span>", "Questions, partnerships or volunteering: the right person will reply.", "Contact", (("form","Send a message"),("routes","Other ways"),("faq","FAQ")))),
 }
 
+import hashlib, base64
+
+# ---------- custom error pages (wired up in .htaccess ErrorDocument) ----------
+ERRORS = {
+    400: ("That didn't quite <span class=\"warm\">land</span>", "Bad request", "Something in that request didn't make sense to our server. Please go back and try again."),
+    401: ("Members <span class=\"warm\">only</span>", "Sign-in required", "This area needs you to sign in first."),
+    403: ("This lantern is <span class=\"warm\">private</span>", "Access denied", "You don't have permission to view this page."),
+    404: ("Lost at <span class=\"warm\">sea</span>", "Page not found", "We couldn't find that page, but the lanterns are still rising. Let's get you back on course."),
+    429: ("Slow down a <span class=\"warm\">little</span>", "Too many requests", "You've made a lot of requests in a short time. Please wait a few minutes and try again."),
+    500: ("Our lantern <span class=\"warm\">flickered</span>", "Server error", "Something went wrong on our side. We're on it. Please try again in a little while."),
+    502: ("A wave got in the <span class=\"warm\">way</span>", "Bad gateway", "Our server couldn't get a proper response just now. Please try again shortly."),
+    503: ("Back very <span class=\"warm\">soon</span>", "Down for maintenance", "We're making a few improvements. Please check back shortly."),
+}
+ERROR_BODY = (SRC.parent / "error-body.html").read_text()
+for code, (title, short, lede) in ERRORS.items():
+    PAGES[f"{code}.html"] = dict(title=short, desc=short, error=code,
+                                 banner=(title, lede, f"Error {code}", ()))
+
+def csp_hashes(html):
+    """sha256 hashes of every inline <script>, so the CSP allows exactly these and nothing else."""
+    out = set()
+    for body in re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.S):
+        out.add("'sha256-" + base64.b64encode(hashlib.sha256(body.encode()).digest()).decode() + "'")
+    return out
+
+ALL_HASHES = set()
 for fn, m in PAGES.items():
-    body = (SRC / fn).read_text()
+    body = (SRC / fn).read_text() if "error" not in m else ERROR_BODY.replace("{{CODE}}", str(m["error"]))
     body = body.replace("{{SCENE_HOME}}", scene()).replace("{{ARROW}}", ARROW)
     top = banner(*m["banner"]) if "banner" in m else ""
     html = head(m["title"], m["desc"], m.get("home"), fn[:-5]) + header(fn) + f'<main id="main">\n  {top}\n{body}\n</main>\n' + FOOTER
+    if "error" in m:
+        html = html.replace('<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"')
+        html = html.replace('<html lang="en" data-page=', '<html lang="en" data-error data-page=', 1)
+        # big error number above the title
+        html = html.replace('<h1><span class="line">', f'<p class="err-code" aria-hidden="true">{m["error"]}</p>\n      <h1><span class="line">', 1)
+        # error pages can be served from any path: make links absolute; no prefetching from them
+        html = re.sub(r'(href|src|srcset)="(?!https?:|#|/|mailto:)([^"]+)"', r'\1="/\2"', html)
+        html = re.sub(r'<script type="speculationrules">.*?</script>\n', '', html, flags=re.S)
+    ALL_HASHES |= csp_hashes(html)
     (OUT / fn).write_text(html)
     print(fn, len(html))
+
+
+# ---------- root .htaccess (Apache / LiteSpeed) with a CSP that matches the inline scripts above ----------
+CSP = "; ".join([
+    "default-src 'self'",
+    "script-src 'self' " + " ".join(sorted(ALL_HASHES)),
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data:",
+    "connect-src 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "upgrade-insecure-requests",
+])
+(OUT / ".htaccess").write_text((pathlib.Path(__file__).parent / "htaccess.template").read_text().replace("{{CSP}}", CSP))
+print(".htaccess", len(ALL_HASHES), "script hashes")
+
+
+# ---------- Vercel (preview hosting): same security headers; PHP and source are never uploaded (.vercelignore) ----------
+import json
+SEC = [
+    {"key": "Content-Security-Policy", "value": CSP},
+    {"key": "X-Content-Type-Options", "value": "nosniff"},
+    {"key": "X-Frame-Options", "value": "DENY"},
+    {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
+    {"key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"},
+    {"key": "Cross-Origin-Opener-Policy", "value": "same-origin"},
+]
+(OUT / "vercel.json").write_text(json.dumps({"headers": [{"source": "/(.*)", "headers": SEC}]}, indent=2) + "\n")

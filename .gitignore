@@ -18,3 +18,9 @@ desktop.ini
 # Python (from running _source/build.py)
 __pycache__/
 *.pyc
+
+# Fallback private storage inside api/ (keep the guard files only)
+api/storage/*
+!api/storage/.htaccess
+!api/storage/index.html
+umf-private/

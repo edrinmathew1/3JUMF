@@ -1,0 +1,3 @@
+# Fallback private storage. Never web-accessible. (Better: point storage_dir outside public_html.)
+Require all denied
+Deny from all

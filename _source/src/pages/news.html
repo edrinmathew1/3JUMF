@@ -33,9 +33,10 @@
   <section class="band alt lazy" id="subscribe">
     <div class="wrap split">
       <div class="stack" style="gap:14px"><span class="kicker" data-reveal>Stay in the loop</span><h2 data-reveal style="--d:1">Get news from the federation</h2><p class="lede" data-reveal style="--d:2">Occasional updates on programmes and events. No spam.</p></div>
-      <form class="form" data-form data-endpoint="" novalidate data-reveal style="--d:1">
+      <form class="form" data-form data-endpoint="api/send.php" novalidate data-reveal style="--d:1">
         <div class="f half"><label for="nl-name">Name</label><input id="nl-name" name="name" autocomplete="name" required><span class="msg"></span></div>
         <div class="f half"><label for="nl-email">Email</label><input id="nl-email" name="email" type="email" autocomplete="email" required><span class="msg"></span></div>
+        <div class="f"><label class="check"><input type="checkbox" name="consent" value="yes" required><span>I agree to receive occasional updates by email. I can unsubscribe at any time. <a href="about.html#policies">Privacy policy</a>.</span></label><span class="msg"></span></div>
         <input class="hp" type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <input type="hidden" name="form" value="newsletter">
         <div class="form-foot"><span class="status" role="status" aria-live="polite"></span><button class="btn btn-primary" type="submit">Subscribe {{ARROW}}</button></div>
