@@ -1,0 +1,51 @@
+  <section class="band" id="why">
+    <div class="wrap">
+      <div class="head"><div><span class="kicker" data-reveal>Why join us</span><h2 data-reveal style="--d:1">Work that <span class="hl">lifts others</span></h2></div></div>
+      <div class="grid" style="--min:240px">
+        <div class="tile" data-reveal><span class="ico warm"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-8-5-8-11a5 5 0 0 1 8-3 5 5 0 0 1 8 3c0 6-8 11-8 11z"/></svg></span><h3>Meaningful work</h3><p class="muted">See the difference your work makes in real communities.</p></div>
+        <div class="tile" data-reveal style="--d:1"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg></span><h3>Room to grow</h3><p class="muted">Learn across programmes, chapters and partners.</p></div>
+        <div class="tile" data-reveal style="--d:2"><span class="ico warm"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5"/></svg></span><h3>A caring team</h3><p class="muted">Colleagues who share the same purpose.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt lazy" id="roles">
+    <div class="wrap split" style="align-items:start">
+      <div class="stack" style="gap:14px"><span class="kicker" data-reveal>Opportunities</span><h2 data-reveal style="--d:1">Ways to serve with us</h2><p class="lede" data-reveal style="--d:2">No paid roles are listed yet. Send your CV and we'll be in touch when something fits.</p><p class="sample" data-reveal style="--d:3">Sample roles, replace with 3J's openings.</p></div>
+      <div class="acc" data-reveal style="--d:1">
+        <details><summary>Programme coordinator</summary><div class="ans">Plan and run community programmes with member groups. Location: Bengaluru. Type: to be confirmed.</div></details>
+        <details><summary>Volunteer lead</summary><div class="ans">Recruit, train and support volunteers across chapters.</div></details>
+        <details><summary>Communications associate</summary><div class="ans">Tell the federation's stories on the website and social media.</div></details>
+        <details><summary>Volunteer (any area)</summary><div class="ans">Give a few hours a week to outreach, teaching or events.</div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band lazy" id="process">
+    <div class="wrap">
+      <div class="head"><div><span class="kicker" data-reveal>Hiring process</span><h2 data-reveal style="--d:1">What happens after you apply</h2></div><p class="sample" data-reveal style="--d:2">Draft process, confirm with 3J.</p></div>
+      <div class="steps">
+        <div class="step" style="--d:0"><h3>Apply</h3><p class="muted">Send your CV and a few lines on why you'd like to join.</p></div>
+        <div class="step" style="--d:1"><h3>Conversation</h3><p class="muted">A friendly call to get to know you and the role.</p></div>
+        <div class="step" style="--d:2"><h3>Meet the team</h3><p class="muted">Spend time with the people you'd work with.</p></div>
+        <div class="step" style="--d:3"><h3>Welcome</h3><p class="muted">An offer, then onboarding with your new team.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt lazy" id="apply">
+    <div class="wrap split" style="align-items:start">
+      <div class="stack" style="gap:14px"><span class="kicker" data-reveal>Apply</span><h2 data-reveal style="--d:1">Send us your application</h2><p class="lede" data-reveal style="--d:2">Attach your CV as a PDF or Word file (up to 5 MB).</p></div>
+      <form class="form" data-form data-endpoint="" enctype="multipart/form-data" novalidate data-reveal style="--d:1">
+        <div class="f half"><label for="c-name">Full name</label><input id="c-name" name="name" autocomplete="name" required><span class="msg"></span></div>
+        <div class="f half"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required><span class="msg"></span></div>
+        <div class="f half"><label for="c-phone">Phone <span class="opt">(optional)</span></label><input id="c-phone" name="phone" type="tel" autocomplete="tel"><span class="msg"></span></div>
+        <div class="f half"><label for="c-role">Applying for</label><select id="c-role" name="role" required><option value="">Choose one</option><option>Programme coordinator</option><option>Volunteer lead</option><option>Communications associate</option><option>Volunteer</option><option>Other</option></select><span class="msg"></span></div>
+        <div class="f"><label for="c-cv">CV</label><input id="c-cv" name="cv" type="file" accept=".pdf,.doc,.docx" required><span class="msg"></span></div>
+        <div class="f"><label for="c-msg">Why do you want to join?</label><textarea id="c-msg" name="message" required></textarea><span class="msg"></span></div>
+        <input class="hp" type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="form" value="careers">
+        <div class="form-foot"><span class="status" role="status" aria-live="polite"></span><button class="btn btn-primary" type="submit">Submit application {{ARROW}}</button></div>
+      </form>
+    </div>
+  </section>

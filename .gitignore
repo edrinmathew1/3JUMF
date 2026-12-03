@@ -1,0 +1,20 @@
+# Secrets (form mail settings) — create these on the server, never commit them
+.env
+.env.*
+config.php
+*.secret.*
+
+# Uploaded CVs / test submissions
+uploads/
+submissions/
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Python (from running _source/build.py)
+__pycache__/
+*.pyc

@@ -1,0 +1,44 @@
+  <section class="band" id="featured" style="padding-bottom:0">
+    <div class="wrap">
+      <a class="feature" href="#" data-reveal>
+        <div class="feature-art"><img src="assets/img/emblem.webp" width="200" height="200" alt="" loading="lazy"></div>
+        <div class="stack" style="gap:14px"><span class="meta" style="display:flex;gap:10px;font-size:14px"><span class="tag">Announcement</span><span class="muted">May 2026</span></span><h2 style="font-size:clamp(26px,3.2vw,40px)">3J United Mission Federation is officially registered</h2><p class="muted">The federation was incorporated with the Registrar of Companies in Bengaluru on 25 May 2026, ready to bring people and organisations together in service.</p><span class="link">Read the announcement {{ARROW}}</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="band" id="latest">
+    <div class="wrap">
+      <div class="head">
+        <div><span class="kicker" data-reveal>Latest</span><h2 data-reveal style="--d:1">Stories, updates &amp; events</h2></div>
+        <div class="tabs" data-reveal style="--d:2" aria-label="Filter posts">
+          <button class="chip" data-filter="all" aria-pressed="true">All</button>
+          <button class="chip" data-filter="announcement" aria-pressed="false">Announcements</button>
+          <button class="chip" data-filter="event" aria-pressed="false">Events</button>
+          <button class="chip" data-filter="story" aria-pressed="false">Stories</button>
+        </div>
+      </div>
+      <div class="grid" style="--min:280px">
+        <a class="post" href="#" data-cat="announcement" data-reveal><span class="meta"><span class="tag">Announcement</span><span>May 2026</span></span><h3>3J United Mission Federation is officially registered</h3><p class="muted" style="font-size:15px">The federation is incorporated in Bengaluru and begins its work.</p></a>
+        <a class="post" href="#" data-cat="event" data-reveal style="--d:1"><span class="meta"><span class="tag">Event</span><span>Date to be confirmed</span></span><h3>Volunteer orientation day</h3><p class="muted" style="font-size:15px">Meet the team and find where you fit.</p></a>
+        <a class="post" href="#" data-cat="story" data-reveal style="--d:2"><span class="meta"><span class="tag">Story</span><span>Date to be confirmed</span></span><h3>A first look at our community programmes</h3><p class="muted" style="font-size:15px">Where we are starting, and why.</p></a>
+        <a class="post" href="#" data-cat="event" data-reveal><span class="meta"><span class="tag">Event</span><span>Date to be confirmed</span></span><h3>Member organisations meet-up</h3><p class="muted" style="font-size:15px">An open session for groups interested in joining.</p></a>
+        <a class="post" href="#" data-cat="announcement" data-reveal style="--d:1"><span class="meta"><span class="tag">Announcement</span><span>Date to be confirmed</span></span><h3>Our website is live</h3><p class="muted" style="font-size:15px">A new home for the federation's news and programmes.</p></a>
+        <a class="post" href="#" data-cat="story" data-reveal style="--d:2"><span class="meta"><span class="tag">Story</span><span>Date to be confirmed</span></span><h3>Why we chose the lantern</h3><p class="muted" style="font-size:15px">The meaning behind the light on our homepage.</p></a>
+      </div>
+      <p class="sample" style="margin-top:16px">Only the registration date is confirmed; other posts are samples.</p>
+    </div>
+  </section>
+
+  <section class="band alt lazy" id="subscribe">
+    <div class="wrap split">
+      <div class="stack" style="gap:14px"><span class="kicker" data-reveal>Stay in the loop</span><h2 data-reveal style="--d:1">Get news from the federation</h2><p class="lede" data-reveal style="--d:2">Occasional updates on programmes and events. No spam.</p></div>
+      <form class="form" data-form data-endpoint="" novalidate data-reveal style="--d:1">
+        <div class="f half"><label for="nl-name">Name</label><input id="nl-name" name="name" autocomplete="name" required><span class="msg"></span></div>
+        <div class="f half"><label for="nl-email">Email</label><input id="nl-email" name="email" type="email" autocomplete="email" required><span class="msg"></span></div>
+        <input class="hp" type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="form" value="newsletter">
+        <div class="form-foot"><span class="status" role="status" aria-live="polite"></span><button class="btn btn-primary" type="submit">Subscribe {{ARROW}}</button></div>
+      </form>
+    </div>
+  </section>
