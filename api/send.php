@@ -101,7 +101,7 @@ try {
     $checkOrigin();
 
     $form = is_string($_POST['form'] ?? null) ? $_POST['form'] : '';
-    if (!in_array($form, ['contact', 'careers', 'newsletter'], true)) {
+    if (!in_array($form, ['contact', 'careers', 'newsletter', 'ngo-connect'], true)) {
         throw new HttpError(400, 'bad_request', 'Unknown form.');
     }
 
@@ -110,7 +110,8 @@ try {
         $store->log('global_limit', ['form' => $form]);
         throw new HttpError(429, 'busy', 'We are receiving a lot of messages right now. Please try again shortly.', [], $wait);
     }
-    if ($wait = $rl->hit('form:' . $form, $client, $limits[$form] ?? [[5, 600]])) {
+    $formLimits = $limits[$form] ?? ($form === 'ngo-connect' ? ($limits['contact'] ?? [[5, 600]]) : [[5, 600]]);
+    if ($wait = $rl->hit('form:' . $form, $client, $formLimits)) {
         $store->log('rate_limited', ['form' => $form, 'client' => substr($client, 0, 12)]);
         throw $tooMany($wait);
     }
@@ -140,11 +141,46 @@ try {
     switch ($form) {
         case 'contact':
             $phone = $in->phone();
-            $interest = $in->choice('interest', ['General enquiry', 'Volunteer', 'Partner', 'Membership', 'Careers'], 'General enquiry');
+            $interest = $in->choice('interest', ['General enquiry', 'Volunteer', 'Partner', 'NGO Connect', 'Membership', 'Careers'], 'General enquiry');
             $message = $in->message();
             $rows = ['Name' => $name, 'Email' => $email, 'Phone' => $phone, 'Interested in' => $interest, 'Message' => $message];
             $subject = "Website enquiry ($interest) from $name";
             $title = 'New enquiry from the website';
+            break;
+
+        case 'ngo-connect':
+            $orgName = $in->text('org_name', 'organisation name', 2, 120);
+            $regType = $in->choice('reg_type', ['Trust', 'Society', 'Section 8 company', 'Other']);
+            $regNumber = $in->text('reg_number', 'registration number', 2, 80);
+            $location = $in->text('location', 'city and state', 2, 120);
+            $phone = $in->phone('phone', true);
+            $website = $in->url('website');
+            $focusArea = $in->choice('focus_area', ['Community outreach', 'Education support', 'Health & wellbeing', 'Livelihoods', 'Other']);
+            $projectTitle = $in->text('project_title', 'project title', 3, 150);
+            $summary = $in->message('summary', 10, 1000);
+            $beneficiaries = $in->positiveInt('beneficiaries', 1, 100000000);
+            $timeline = $in->choice('timeline', ['under 3 months', '3-6 months', '6-12 months', '12+ months']);
+            $docsUrl = $in->url('docs_url');
+            $budget = $in->choice('budget', ['₹1 – 5 Lakh', '₹5 – 10 Lakh', '₹10 – 25 Lakh', '₹25 – 50 Lakh', '₹50 Lakh – 1 Crore', 'Above ₹1 Cr (discuss)']);
+            $rows = [
+                'Organisation name' => $orgName,
+                'Registration type' => $regType,
+                'Registration number' => $regNumber,
+                'City & State' => $location,
+                'Contact person' => $name,
+                'Email' => $email,
+                'Phone' => $phone,
+                'Website' => $website,
+                'Focus area' => $focusArea,
+                'Project title' => $projectTitle,
+                'Project summary' => $summary,
+                'People expected to benefit' => $beneficiaries,
+                'Expected timeline' => $timeline,
+                'Supporting documents' => $docsUrl,
+                'Budget needed' => $budget,
+            ];
+            $subject = "NGO Connect request ($budget): $projectTitle — $orgName";
+            $title = 'New NGO Connect request';
             break;
 
         case 'careers':
@@ -172,7 +208,8 @@ try {
 
     /* ---------- deliver ---------- */
     $mailer = new Mailer($cfg['mail'] ?? [], $store);
-    $to = array_values(array_filter((array) ($cfg['recipients'][$form] ?? []), static fn($a) => filter_var($a, FILTER_VALIDATE_EMAIL)));
+    $rcptList = $cfg['recipients'][$form] ?? ($form === 'ngo-connect' ? ($cfg['recipients']['contact'] ?? []) : []);
+    $to = array_values(array_filter((array) $rcptList, static fn($a) => filter_var($a, FILTER_VALIDATE_EMAIL)));
     if (!$to) {
         throw new \RuntimeException("No recipient configured for $form");
     }
@@ -191,9 +228,10 @@ try {
     if (!empty($cfg['auto_reply']) && $isNew && $rl->hit('reply', strtolower($email), $limits['reply_to'] ?? [[1, 3600]]) === 0) {
         $first = explode(' ', $name)[0];
         $lines = [
-            'contact'    => 'Thank you for contacting 3J United Mission Federation. We have received your message and the right person will reply soon.',
-            'careers'    => 'Thank you for applying to 3J United Mission Federation. We have received your application and will be in touch if there is a suitable role.',
-            'newsletter' => 'Thank you for subscribing to news from 3J United Mission Federation.',
+            'contact'     => 'Thank you for contacting 3J United Mission Federation. We have received your message and the right person will reply soon.',
+            'careers'     => 'Thank you for applying to 3J United Mission Federation. We have received your application and will be in touch if there is a suitable role.',
+            'newsletter'  => 'Thank you for subscribing to news from 3J United Mission Federation.',
+            'ngo-connect' => 'Thank you for submitting your NGO Connect request to 3J United Mission Federation. We have received your details and will get back to you within [10] working days.',
         ];
         $body = 'Hello ' . $first . ",\n\n" . $lines[$form] . "\n\nWarm regards,\n3J United Mission Federation\n\n(This is an automatic reply. If you did not fill in a form on our website, you can ignore this email.)";
         $html = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#13215A;line-height:1.6">' . nl2br(e($body)) . '</div>';
@@ -208,9 +246,10 @@ try {
     $rl->sweep();
 
     $done = [
-        'contact'    => 'Thank you, your message has been sent. We will reply soon.',
-        'careers'    => 'Thank you, your application has been sent. We will be in touch.',
-        'newsletter' => $isNew ? 'Thank you for subscribing!' : 'You are already subscribed. Thank you!',
+        'contact'     => 'Thank you, your message has been sent. We will reply soon.',
+        'careers'     => 'Thank you, your application has been sent. We will be in touch.',
+        'newsletter'  => $isNew ? 'Thank you for subscribing!' : 'You are already subscribed. Thank you!',
+        'ngo-connect' => "Thank you. Your request has been received. We'll get back to you within [10] working days.",
     ];
     respond(200, ['ok' => true, 'message' => $done[$form]]);
 

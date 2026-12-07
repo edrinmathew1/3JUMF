@@ -1,0 +1,154 @@
+  <section class="band" id="who">
+    <div class="wrap">
+      <div class="head"><div><span class="kicker" data-reveal>Who this is for</span><h2 data-reveal style="--d:1">Who can apply through <span class="hl">NGO Connect</span></h2></div></div>
+      <div class="grid" style="--min:260px">
+        <div class="tile" data-reveal>
+          <span class="ico warm"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <h3>Registered NGOs, trusts and societies</h3>
+          <p class="muted">Non-profit organisations with legal registration looking for funding, volunteers or partners for a project.</p>
+        </div>
+        <div class="tile" data-reveal style="--d:1">
+          <span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-8-5-8-11a5 5 0 0 1 8-3 5 5 0 0 1 8 3c0 6-8 11-8 11z"/></svg></span>
+          <h3>Community groups running local programmes</h3>
+          <p class="muted">Organisations delivering work on the ground that need support to launch or sustain a community initiative.</p>
+        </div>
+        <div class="tile" data-reveal style="--d:2">
+          <span class="ico warm"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5"/></svg></span>
+          <h3>Member and non-member organisations alike</h3>
+          <p class="muted">Open to organisations both inside and outside the 3J United Mission Federation network.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt lazy" id="how">
+    <div class="wrap">
+      <div class="head"><div><span class="kicker" data-reveal>Process</span><h2 data-reveal style="--d:1">How it works</h2></div></div>
+      <div class="steps">
+        <div class="step" style="--d:0"><h3>Share your request</h3><p class="muted">Tell us about your organisation, your project and the budget needed.</p></div>
+        <div class="step" style="--d:1"><h3>We review it</h3><p class="muted">We review every submission within [10] working days.</p></div>
+        <div class="step" style="--d:2"><h3>We talk</h3><p class="muted">We follow up for a conversation to understand your project and needs.</p></div>
+        <div class="step" style="--d:3"><h3>We connect you</h3><p class="muted">We connect you with funding, volunteers or partners.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band stats lazy" id="criteria">
+    <svg class="deco" data-speed="-0.08" style="right:-60px;top:10%;width:420px;opacity:.14" viewBox="0 0 40 40" aria-hidden="true"><path fill="#fff" d="M9 6h30l-5 9H4zM9 20h24l-5 9H4z"/></svg>
+    <div class="wrap">
+      <div class="head"><div><span class="kicker" data-reveal style="color:#FFC27A">Criteria</span><h2 data-reveal style="--d:1">What we look at</h2></div></div>
+      <div class="grid" style="--min:240px">
+        <div class="std" data-reveal><b>Clear purpose and community need</b><p>Who the project serves and the local need it addresses.</p></div>
+        <div class="std" data-reveal style="--d:1"><b>Registered, accountable organisation</b><p>Verifiable registration and responsible stewardship.</p></div>
+        <div class="std" data-reveal style="--d:2"><b>Realistic budget and timeline</b><p>Costs and milestones suited to the scope of work.</p></div>
+        <div class="std" data-reveal style="--d:3"><b>Measurable outcomes</b><p>Clear indicators of people reached and progress made.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt lazy" id="request">
+    <div class="wrap">
+      <div class="head">
+        <div><span class="kicker" data-reveal>Submit a request</span><h2 data-reveal style="--d:1">Tell us what you're building</h2></div>
+        <p class="lede" data-reveal style="--d:2">Complete the form below and we will review your request within [10] working days.</p>
+      </div>
+      <form class="form request-form" data-form data-endpoint="api/send.php" novalidate data-reveal style="--d:1">
+        <p class="form-sec first">Organisation</p>
+        <div class="f half"><label for="nc-org">Organisation name</label><input id="nc-org" name="org_name" autocomplete="organization" required><span class="msg"></span></div>
+        <div class="f half"><label for="nc-location">City and State</label><input id="nc-location" name="location" placeholder="e.g. Bengaluru, Karnataka" required><span class="msg"></span></div>
+        <div class="f half"><label for="nc-reg-type">Registration type</label><select id="nc-reg-type" name="reg_type" required><option value="">Choose one</option><option>Trust</option><option>Society</option><option>Section 8 company</option><option>Other</option></select><span class="msg"></span></div>
+        <div class="f half"><label for="nc-reg-num">Registration number</label><input id="nc-reg-num" name="reg_number" required><span class="msg"></span></div>
+        <div class="f"><label for="nc-website">Website <span class="opt">(optional)</span></label><input id="nc-website" name="website" type="url" placeholder="https://example.org"><span class="msg"></span></div>
+
+        <p class="form-sec">Contact person</p>
+        <div class="f half"><label for="nc-name">Contact person name</label><input id="nc-name" name="name" autocomplete="name" required><span class="msg"></span></div>
+        <div class="f half"><label for="nc-phone">Phone</label><input id="nc-phone" name="phone" type="tel" autocomplete="tel" required><span class="msg"></span></div>
+        <div class="f"><label for="nc-email">Email</label><input id="nc-email" name="email" type="email" autocomplete="email" required><span class="msg"></span></div>
+
+        <p class="form-sec">Project &amp; budget</p>
+        <div class="f"><label for="nc-title">Project title</label><input id="nc-title" name="project_title" required><span class="msg"></span></div>
+        <div class="f half"><label for="nc-focus">Focus area</label><select id="nc-focus" name="focus_area" required><option value="">Choose one</option><option>Community outreach</option><option>Education support</option><option>Health &amp; wellbeing</option><option>Livelihoods</option><option>Other</option></select><span class="msg"></span></div>
+        <div class="f half"><label for="nc-timeline">Expected timeline</label><select id="nc-timeline" name="timeline" required><option value="">Choose one</option><option value="under 3 months">Under 3 months</option><option value="3-6 months">3-6 months</option><option value="6-12 months">6-12 months</option><option value="12+ months">12+ months</option></select><span class="msg"></span></div>
+        <div class="f half"><label for="nc-beneficiaries">People expected to benefit</label><input id="nc-beneficiaries" name="beneficiaries" type="number" min="1" step="1" inputmode="numeric" required><span class="msg"></span></div>
+        <div class="f half"><label for="nc-docs">Link to supporting documents <span class="opt">(optional URL: Drive or Dropbox)</span></label><input id="nc-docs" name="docs_url" type="url" placeholder="https://drive.google.com/..."><span class="msg"></span></div>
+        <div class="f">
+          <div class="char-row"><label for="nc-summary">Project summary</label><span class="char-count" data-count-for="nc-summary" aria-live="polite">0 / 1000</span></div>
+          <textarea id="nc-summary" name="summary" maxlength="1000" required></textarea>
+          <span class="msg"></span>
+        </div>
+
+        <fieldset class="f budget-field">
+          <legend>Budget needed</legend>
+          <div class="budget-box">
+            <div class="budget-slider-wrap is-unset" data-budget-slider>
+              <div class="budget-track" aria-hidden="true">
+                <span class="budget-fill" data-budget-fill></span>
+                <span class="budget-dots"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              </div>
+              <input class="budget-range" type="range" min="0" max="5" step="1" value="0" aria-label="Budget needed slider" aria-valuetext="Not selected" data-budget-range>
+            </div>
+            <div class="budget-grid" role="radiogroup" aria-label="Budget needed">
+              <label class="budget-chip">
+                <input type="radio" name="budget" value="₹1 – 5 Lakh" data-step="0" required>
+                <span class="budget-card">₹1 – 5 Lakh</span>
+              </label>
+              <label class="budget-chip">
+                <input type="radio" name="budget" value="₹5 – 10 Lakh" data-step="1">
+                <span class="budget-card">₹5 – 10 Lakh</span>
+              </label>
+              <label class="budget-chip">
+                <input type="radio" name="budget" value="₹10 – 25 Lakh" data-step="2">
+                <span class="budget-card">₹10 – 25 Lakh</span>
+              </label>
+              <label class="budget-chip">
+                <input type="radio" name="budget" value="₹25 – 50 Lakh" data-step="3">
+                <span class="budget-card">₹25 – 50 Lakh</span>
+              </label>
+              <label class="budget-chip">
+                <input type="radio" name="budget" value="₹50 Lakh – 1 Crore" data-step="4">
+                <span class="budget-card">₹50 Lakh – 1 Crore</span>
+              </label>
+              <label class="budget-chip budget-chip-alt">
+                <input type="radio" name="budget" value="Above ₹1 Cr (discuss)" data-step="5">
+                <span class="budget-card">Talk to us <small>(&gt; ₹1 Cr)</small></span>
+              </label>
+            </div>
+            <p class="budget-live" data-budget-live aria-live="polite">Slide or select a budget range</p>
+            <p class="budget-note muted">Need more than ₹1 crore? Choose 'Talk to us' and we'll discuss it.</p>
+          </div>
+          <span class="msg"></span>
+        </fieldset>
+
+        <div class="f"><label class="check"><input type="checkbox" name="consent" value="yes" required><span>I confirm the information is accurate and agree to be contacted about this request.</span></label><span class="msg"></span></div>
+        <input class="hp" type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="form" value="ngo-connect">
+        <div class="form-foot"><span class="status" role="status" aria-live="polite"></span><button class="btn btn-primary" type="submit"><span class="btn-label">Submit request</span> {{ARROW}}</button></div>
+        <div class="form-success" data-success role="status" aria-live="polite" hidden>
+          <span class="ico warm"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span>
+          <div><h3>Request received</h3><p>Thank you. Your request has been received. We'll get back to you within [10] working days.</p></div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="band lazy" id="faq">
+    <div class="wrap split" style="align-items:start">
+      <div class="stack" style="gap:14px"><span class="kicker" data-reveal>Questions</span><h2 data-reveal style="--d:1">Frequently asked</h2></div>
+      <div class="acc" data-reveal style="--d:1">
+        <details><summary>Is funding guaranteed?</summary><div class="ans">No, every request is reviewed and not every request can be funded.</div></details>
+        <details><summary>Do we need to be a federation member?</summary><div class="ans">No.</div></details>
+        <details><summary>What budget range can we apply for?</summary><div class="ans">₹1 lakh up to ₹1 crore.</div></details>
+        <details><summary>How is our information used?</summary><div class="ans">Only to review your request and contact you.</div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band lazy" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta on-dark" data-reveal>
+        <svg class="deco" data-speed="-0.1" viewBox="0 0 40 40" aria-hidden="true"><path fill="#fff" d="M9 6h30l-5 9H4zM9 20h24l-5 9H4z"/></svg>
+        <div><h2>Not ready to submit? Talk to us first.</h2><p>Have questions about eligibility, timelines or how NGO Connect works? Write to our team.</p></div>
+        <div class="acts"><a class="btn btn-accent" href="contact.html?topic=NGO%20Connect">Talk to us {{ARROW}}</a></div>
+      </div>
+    </div>
+  </section>

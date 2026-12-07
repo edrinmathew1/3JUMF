@@ -289,14 +289,58 @@ final class Input
         return $v;
     }
 
-    public function phone(string $k = 'phone'): string
+    public function phone(string $k = 'phone', bool $required = false): string
     {
         $v = $this->clean($this->raw($k), false);
         if ($v === null) { $this->errors[$k] = 'Please check the number.'; return ''; }
-        if ($v === '') return '';
+        if ($v === '') {
+            if ($required) $this->errors[$k] = 'Please enter a phone number.';
+            return '';
+        }
         $digits = preg_replace('/\D/', '', $v) ?? '';
         if (!preg_match('/^\+?[0-9 ()\-]{7,20}$/', $v) || strlen($digits) < 7 || strlen($digits) > 15) {
             $this->errors[$k] = 'Please check the number.';
+            return '';
+        }
+        return $v;
+    }
+
+    public function text(string $k, string $label, int $min = 2, int $max = 150, bool $required = true): string
+    {
+        $v = $this->clean($this->raw($k), false);
+        if ($v === null) { $this->errors[$k] = "Please check $label."; return ''; }
+        if ($v === '') {
+            if ($required) $this->errors[$k] = "Please enter $label.";
+            return '';
+        }
+        $len = mb_strlen($v);
+        if ($len < $min || $len > $max) {
+            $this->errors[$k] = "Please keep $label between $min and $max characters.";
+            return '';
+        }
+        return $v;
+    }
+
+    public function url(string $k, bool $required = false): string
+    {
+        $v = $this->clean($this->raw($k), false);
+        if ($v === null) { $this->errors[$k] = 'Please enter a valid URL.'; return ''; }
+        if ($v === '') {
+            if ($required) $this->errors[$k] = 'Please enter a URL.';
+            return '';
+        }
+        if (strlen($v) > 500 || !preg_match('~^https?://~i', $v) || !filter_var($v, FILTER_VALIDATE_URL)) {
+            $this->errors[$k] = 'Please enter a valid URL (starting with https:// or http://).';
+            return '';
+        }
+        return $v;
+    }
+
+    public function positiveInt(string $k, int $min = 1, int $max = 100000000): string
+    {
+        $v = $this->clean($this->raw($k), false);
+        if ($v === null || !preg_match('/^\d+$/', $v) || (int) $v < $min || (int) $v > $max) {
+            $this->errors[$k] = "Please enter a whole number ($min or more).";
             return '';
         }
         return $v;

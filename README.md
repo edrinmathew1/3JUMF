@@ -4,7 +4,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step needed to deploy:
 upload everything in this folder (except `_source`) to any web host.
 
 ## Pages
-index.html (Home) · about.html · work.html · federation.html · news.html · careers.html · contact.html
+index.html (Home) · about.html · work.html · ngo-connect.html · federation.html · careers.html · contact.html
 Error pages: 400 · 401 · 403 · 404 · 429 · 500 · 502 · 503 (wired up in `.htaccess`)
 
 ## Things to update

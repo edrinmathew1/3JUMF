@@ -45,22 +45,13 @@
     requestAnimationFrame(tick);
   };
 
-  /* ---------- Loader: first visit in a session only ---------- */
-  const loader = $('#loader');
-  const start = performance.now();
-  const ready = () => requestAnimationFrame(() => body.classList.add('ready'));
-  if (loader && !doc.classList.contains('seen')) {
-    const done = () => {
-      const wait = Math.max(0, (reduce ? 300 : 1300) - (performance.now() - start));
-      setTimeout(() => {
-        loader.classList.add('out');
-        try { sessionStorage.setItem('umf-seen', '1'); } catch (e) {}
-        ready();
-        setTimeout(() => { loader.remove(); setTimeout(probe, 400); }, 700);
-      }, wait);
-    };
-    document.readyState === 'complete' ? done() : addEventListener('load', done, { once: true });
-  } else { loader && loader.remove(); ready(); addEventListener('load', () => setTimeout(probe, 600), { once: true }); }
+  /* ---------- Start frame-rate probe once loader clears ---------- */
+  const startProbe = () => setTimeout(probe, doc.classList.contains('show-loader') ? 400 : 600);
+  if (doc.classList.contains('show-loader') && $('#loader')) {
+    addEventListener('umf:ready', () => setTimeout(probe, 1000), { once: true });
+  } else {
+    document.readyState === 'complete' ? startProbe() : addEventListener('load', startProbe, { once: true });
+  }
 
   /* ---------- Custom cursor: a lantern ember with a short trail of sparks ----------
      Mouse/trackpad only. The ember follows the pointer exactly; 5 sparks chase it.
@@ -78,8 +69,8 @@
     [ember, ...sparks.map(s => s.el)].forEach(el => { el.setAttribute('aria-hidden', 'true'); body.append(el); });
     let px = -50, py = -50, running = false, idle;
     const setHover = t => {
-      ember.classList.toggle('text', !!(t && t.closest('input,textarea')));
-      ember.classList.toggle('hover', !!(t && t.closest('a,button,summary,label,[role="tab"],select')));
+      ember.classList.toggle('text', !!(t && t.closest('textarea,input:not([type="range"]):not([type="radio"]):not([type="checkbox"]):not([type="file"])')));
+      ember.classList.toggle('hover', !!(t && t.closest('a,button,summary,label,[role="tab"],select,input[type="range"],input[type="radio"],input[type="checkbox"]')));
     };
     // Carry the cursor's position over from the previous page so it never blinks out
     try {
@@ -257,37 +248,102 @@
     b.addEventListener('click', show); b.addEventListener('mouseenter', show); b.addEventListener('focus', show);
   });
 
-  /* ---------- News filter ---------- */
-  const chips = $$('.chip[data-filter]');
-  chips.forEach(c => c.addEventListener('click', () => {
-    chips.forEach(x => x.setAttribute('aria-pressed', x === c));
-    const f = c.dataset.filter;
-    $$('.post[data-cat]').forEach(p => {
-      const show = f === 'all' || p.dataset.cat === f;
-      p.classList.toggle('gone', !show);
-      if (show) { p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap'); }
-    });
-  }));
-
   /* ---------- Preselect enquiry type from ?topic= ---------- */
   const topic = new URLSearchParams(location.search).get('topic');
   const sel = $('#interest');
   if (topic && sel) [...sel.options].forEach(o => { if (o.value.toLowerCase() === topic.toLowerCase()) sel.value = o.value; });
 
-  /* ---------- Forms (contact, careers, newsletter) ----------
+  /* ---------- Forms (contact, careers, ngo-connect) ----------
      Talks to api/send.php: fetches a signed single-use token when the visitor starts typing,
      validates in the browser first (the server validates again), and shows the server's messages. */
+  const isUrl = v => {
+    if (!v.trim()) return true;
+    try { const u = new URL(v.trim()); return u.protocol === 'http:' || u.protocol === 'https:'; }
+    catch (_) { return false; }
+  };
   const rules = {
     name: v => (v.trim().length > 1 && v.trim().length <= 80 && /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u.test(v.trim())) || 'Please enter your name (letters only).',
     email: v => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) && v.length <= 254) || 'Please enter a valid email.',
-    phone: v => !v.trim() || /^\+?[0-9 ()\-]{7,20}$/.test(v.trim()) || 'Please check the number.',
+    phone: (v, el) => (!v.trim() ? (!el.required || 'Please enter a phone number.') : /^\+?[0-9 ()\-]{7,20}$/.test(v.trim()) || 'Please check the number.'),
     message: v => (v.trim().length > 4 && v.length <= 3000) || (v.length > 3000 ? 'Please keep it under 3000 characters.' : 'Please add a short message.'),
-    role: v => !!v || 'Please choose an option.'
+    role: v => !!v || 'Please choose an option.',
+    org_name: v => (v.trim().length > 1 && v.trim().length <= 120) || 'Please enter your organisation name.',
+    location: v => (v.trim().length > 1 && v.trim().length <= 120) || 'Please enter your city and state.',
+    reg_type: v => !!v || 'Please choose a registration type.',
+    reg_number: v => (v.trim().length > 1 && v.trim().length <= 80) || 'Please enter your registration number.',
+    website: v => isUrl(v) || 'Please enter a valid URL (starting with https:// or http://).',
+    focus_area: v => !!v || 'Please choose a focus area.',
+    project_title: v => (v.trim().length > 2 && v.trim().length <= 150) || 'Please enter a project title.',
+    summary: v => (v.trim().length > 9 && v.length <= 1000) || (v.length > 1000 ? 'Please keep it under 1000 characters.' : 'Please add a short project summary (at least 10 characters).'),
+    beneficiaries: v => (/^\d+$/.test(v.trim()) && +v.trim() >= 1 && +v.trim() <= 100000000) || 'Please enter a whole number (1 or more).',
+    timeline: v => !!v || 'Please choose a timeline.',
+    docs_url: v => isUrl(v) || 'Please enter a valid URL (starting with https:// or http://).'
   };
   $$('form[data-form]').forEach(form => {
     const status = $('.status', form);
+    const okPanel = $('[data-success]', form);
     const endpoint = form.dataset.endpoint;
     let token = null, tokenAt = 0, tokenReq = null;
+
+    // Live character counter(s)
+    const counters = $$('[data-count-for]', form).map(c => {
+      const target = $('#' + c.dataset.countFor, form);
+      const max = target ? (+target.getAttribute('maxlength') || 1000) : 1000;
+      const upd = () => {
+        const len = target ? target.value.length : 0;
+        c.textContent = `${len} / ${max}`;
+        c.classList.toggle('near', len >= max * 0.9);
+      };
+      if (target) { target.addEventListener('input', upd); upd(); }
+      return upd;
+    });
+
+    // Live budget slider + stepped radio readout
+    const budgetLive = $('[data-budget-live]', form);
+    const budgetSlider = $('[data-budget-slider]', form);
+    const budgetRange = $('[data-budget-range]', form);
+    const radios = $$('input[type="radio"][name="budget"]', form);
+    const updBudget = () => {
+      const idx = radios.findIndex(r => r.checked);
+      if (budgetSlider && budgetRange) {
+        budgetSlider.classList.toggle('is-unset', idx === -1);
+        const step = idx === -1 ? 0 : idx;
+        budgetSlider.style.setProperty('--p', (step / Math.max(1, radios.length - 1)).toFixed(4));
+        budgetRange.value = String(step);
+        budgetRange.setAttribute('aria-valuetext', idx === -1 ? 'Not selected' : radios[idx].value);
+      }
+      if (!budgetLive) return;
+      if (idx === -1) {
+        budgetLive.classList.remove('picked');
+        budgetLive.textContent = 'Slide or select a budget range';
+        return;
+      }
+      budgetLive.classList.add('picked');
+      budgetLive.textContent = "You're requesting: ";
+      const b = document.createElement('strong');
+      b.textContent = radios[idx].value;
+      budgetLive.append(b);
+    };
+    if (radios.length) {
+      radios.forEach(r => r.addEventListener('change', () => { updBudget(); check(r); }));
+      if (budgetRange) {
+        const syncFromRange = () => {
+          const i = Math.min(radios.length - 1, Math.max(0, +budgetRange.value || 0));
+          radios[i].checked = true;
+          updBudget();
+          check(radios[i]);
+        };
+        budgetRange.addEventListener('input', syncFromRange);
+        budgetRange.addEventListener('change', syncFromRange);
+        budgetRange.addEventListener('pointerup', syncFromRange);
+        budgetRange.addEventListener('keydown', e => {
+          if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)) {
+            requestAnimationFrame(syncFromRange);
+          }
+        });
+      }
+      updBudget();
+    }
 
     // Fetch a form token once the visitor starts filling the form (tokens last 2 hours)
     const getToken = async (fresh = false) => {
@@ -302,17 +358,23 @@
     form.addEventListener('focusin', () => { if (!token) getToken(); }, { once: true });
 
     const setErr = (i, res) => {
-      const w = i.closest('.f'); if (!w) return;
+      const el = i && i.closest ? i : (i && i[0]);
+      const w = el && el.closest('.f'); if (!w) return;
       w.classList.toggle('err', res !== true);
       let m = $('.msg', w);
       if (!m) { m = document.createElement('span'); m.className = 'msg'; w.append(m); }
       m.textContent = res === true ? '' : res;
-      i.setAttribute('aria-invalid', res !== true);
+      if (el.type === 'radio') $$('input[type="radio"][name="' + el.name + '"]', form).forEach(r => r.setAttribute('aria-invalid', res !== true));
+      else el.setAttribute('aria-invalid', res !== true);
     };
     const check = i => {
       let res = true;
-      if (i.type === 'checkbox') res = !i.required || i.checked || 'Please tick this box so we can reply.';
-      else if (rules[i.name]) res = rules[i.name](i.value);
+      if (i.type === 'checkbox') res = !i.required || i.checked || 'Please tick this box so we can continue.';
+      else if (i.type === 'radio') {
+        const grp = $$('input[type="radio"][name="' + i.name + '"]', form);
+        res = !grp.some(r => r.required) || grp.some(r => r.checked) || 'Please select a budget range.';
+      }
+      else if (rules[i.name]) res = rules[i.name](i.value, i);
       if (i.type === 'file') {
         const f = i.files[0];
         if (i.required && !f) res = 'Please attach your CV.';
@@ -322,13 +384,20 @@
       setErr(i, res);
       return res === true;
     };
-    $$('input,textarea,select', form).forEach(i => i.addEventListener(i.type === 'file' || i.type === 'checkbox' ? 'change' : 'blur', () => check(i)));
+    $$('input:not([type="radio"]),textarea,select', form).forEach(i => i.addEventListener(i.type === 'file' || i.type === 'checkbox' ? 'change' : 'blur', () => check(i)));
 
     const say = (msg, kind) => { status.className = 'status' + (kind ? ' ' + kind : ''); status.textContent = msg; };
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      const fields = $$('input:not(.hp):not([type=hidden]),textarea,select', form);
+      if (okPanel) okPanel.hidden = true;
+      const seenRadio = new Set();
+      const fields = $$('input:not(.hp):not([type=hidden]),textarea,select', form).filter(el => {
+        if (el.type !== 'radio') return true;
+        if (seenRadio.has(el.name)) return false;
+        seenRadio.add(el.name);
+        return true;
+      });
       if (!fields.map(check).every(Boolean)) {
         say('Please fix the highlighted fields.', 'bad');
         fields.find(f => f.getAttribute('aria-invalid') === 'true')?.focus();
@@ -336,7 +405,13 @@
       }
       if (!endpoint) { say('This form is not connected yet, so nothing was sent.', 'bad'); return; }
       const btn = $('button[type="submit"]', form);
-      btn.disabled = true; say('Sending…');
+      if (!$('.spin', btn)) {
+        const sp = document.createElement('span');
+        sp.className = 'spin';
+        sp.setAttribute('aria-hidden', 'true');
+        btn.prepend(sp);
+      }
+      btn.disabled = true; btn.classList.add('loading'); say('Sending…');
 
       const post = async (retry) => {
         const t = await getToken();
@@ -358,15 +433,25 @@
         const { r, j } = await post(true);
         if (r.ok && j.ok) {
           form.reset(); $$('.f', form).forEach(w => w.classList.remove('err'));
-          say(j.message || 'Thank you, your message has been sent.', 'ok');
+          counters.forEach(fn => fn());
+          updBudget();
+          const msg = j.message || 'Thank you, your message has been sent.';
+          if (okPanel) {
+            say('', '');
+            const p = $('p', okPanel);
+            if (p) p.textContent = msg;
+            okPanel.hidden = false;
+          } else {
+            say(msg, 'ok');
+          }
         } else {
-          if (j.errors) Object.entries(j.errors).forEach(([k, m]) => { const i = form.elements[k]; if (i && i.closest) setErr(i, m); });
+          if (j.errors) Object.entries(j.errors).forEach(([k, m]) => { const i = form.elements[k]; if (i) setErr(i, m); });
           say(j.message || 'Something went wrong. Please try again.', 'bad');
           if (j.errors) fields.find(f => f.getAttribute('aria-invalid') === 'true')?.focus();
         }
       } catch (err) {
         say('We could not reach the server. Please check your connection and try again.', 'bad');
-      } finally { btn.disabled = false; }
+      } finally { btn.disabled = false; btn.classList.remove('loading'); }
     });
   });
 

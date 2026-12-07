@@ -6,8 +6,8 @@ SRC = pathlib.Path(__file__).parent / "src" / "pages"
 OUT = pathlib.Path(__file__).resolve().parent.parent  # the site folder
 
 NAV = [("index.html", "Home"), ("about.html", "About"), ("work.html", "Our Work"),
-       ("federation.html", "Federation"), ("news.html", "News"), ("careers.html", "Careers"),
-       ("contact.html", "Contact")]
+       ("ngo-connect.html", "NGO Connect"), ("federation.html", "Federation"),
+       ("careers.html", "Careers"), ("contact.html", "Contact")]
 
 ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 
@@ -65,8 +65,42 @@ def onpage(links):
     return f'<nav class="onpage" aria-label="On this page">{items}</nav>'
 
 
-def head(title, desc, home, page):
-    full = "3J United Mission Federation" if home else f"{title} · 3J United Mission Federation"
+def hero_banner(eyebrow, title, lede, actions=()):
+    btns = "".join(
+        f'<a class="btn {cls}" href="{href}">{label}{" " + ARROW if arrow else ""}</a>'
+        for href, label, cls, arrow in actions
+    )
+    acts = f'<div style="display:flex;flex-wrap:wrap;gap:12px">{btns}</div>' if btns else ""
+    return f'''<section class="sky banner on-dark">
+    {scene(lanterns=10, floaters=3, stars=22)}
+    <div class="wrap copy">
+      <span class="tagline">{eyebrow}</span>
+      <h1><span class="line"><span>{title}</span></span></h1>
+      <p class="lede">{lede}</p>
+      {acts}
+    </div>
+  </section>'''
+
+
+LOADER_CSS = (
+    "html.loading,html.loading body{overflow:hidden}"
+    ".loader{position:fixed;inset:0;z-index:999;background:#FAF7F2;display:grid;place-items:center;opacity:1;transition:opacity .5s cubic-bezier(.2,.7,.2,1)}"
+    ".loader-in{display:flex;flex-direction:column;align-items:center;gap:18px;perspective:700px}"
+    ".loader img{width:clamp(120px,22vw,168px);height:auto;aspect-ratio:1;animation:coin 2.2s cubic-bezier(.65,0,.35,1) infinite;filter:drop-shadow(0 10px 18px rgba(19,33,90,.18))}"
+    ".loader-shadow{width:110px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(19,33,90,.22),transparent);animation:coin-shadow 1.1s cubic-bezier(.65,0,.35,1) infinite alternate}"
+    ".loader-bar{width:120px;height:3px;border-radius:3px;background:#E4DED3;overflow:hidden}"
+    ".loader-bar i{display:block;height:100%;width:100%;background:linear-gradient(100deg,#FCA11C 0%,#F25A1E 42%,#0B63CE 70%,#1A3A9A 100%);transform:translateX(-100%);animation:load 1.4s cubic-bezier(.2,.7,.2,1) infinite}"
+    ".loader.out{opacity:0;pointer-events:none}"
+    "html:not(.show-loader) .loader{display:none}"
+    "@keyframes coin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}"
+    "@keyframes coin-shadow{to{transform:scaleX(.35);opacity:.5}}"
+    "@keyframes load{to{transform:translateX(100%)}}"
+    "@media (prefers-reduced-motion:reduce){.loader,.loader img,.loader-shadow,.loader-bar i{animation:none!important;transition:none!important}.loader-bar i{transform:none;opacity:.75}}"
+)
+
+
+def head(title, desc, home, page, full_title=None):
+    full = full_title or ("3J United Mission Federation" if home else f"{title} · 3J United Mission Federation")
     return f'''<!DOCTYPE html>
 <html lang="en" data-page="{page}">
 <head>
@@ -84,8 +118,9 @@ def head(title, desc, home, page):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/img/emblem.webp">
+<style>{LOADER_CSS}</style>
 <link rel="stylesheet" href="assets/css/main.css">
-<script>var d=document.documentElement;d.classList.add('js');d.style.setProperty('--clock',(-(Date.now()/1000)%86400).toFixed(3)+'s');try{{if(sessionStorage.getItem('umf-seen'))document.documentElement.classList.add('seen')}}catch(e){{}}</script>
+<script>var d=document.documentElement;d.classList.add('js');d.style.setProperty('--clock',(-(Date.now()/1000)%86400).toFixed(3)+'s');(function(){{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],t=n?n.type:(performance.navigation&&performance.navigation.type===1?'reload':'navigate'),r=false;try{{r=!!document.referrer&&new URL(document.referrer).origin===location.origin}}catch(e){{}}if(t==='reload'||(t==='navigate'&&!r&&!document.prerendering)){{d.classList.add('show-loader','loading');window.__umfLoaderStart=performance.now()}}}})();</script>
 <script type="speculationrules">{{"prerender":[{{"where":{{"href_matches":"/*.html"}},"eagerness":"moderate"}}]}}</script>
 </head>
 <body>
@@ -95,8 +130,9 @@ def head(title, desc, home, page):
 
 
 def header(current):
+    cur = ' aria-current="page"'
     links = "\n      ".join(
-        f'<a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{t}</a>' for h, t in NAV)
+        f'<a href="{h}"{cur if h == current else ""}>{t}</a>' for h, t in NAV)
     return f'''<header class="hdr" id="hdr">
   <div class="wrap">
     <a class="brand" href="index.html" aria-label="3J United Mission Federation, home">
@@ -121,14 +157,14 @@ FOOTER = f'''<footer class="ftr">
         <p style="max-width:32ch">Innovation, growth and togetherness: lifting communities, one light at a time.</p>
       </div>
       <div><h4>Federation</h4><ul><li><a href="about.html">About us</a></li><li><a href="about.html#values">Our values</a></li><li><a href="about.html#board">Board</a></li><li><a href="federation.html">Chapters &amp; members</a></li></ul></div>
-      <div><h4>Get involved</h4><ul><li><a href="work.html">Our work</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html?topic=Volunteer">Volunteer</a></li><li><a href="news.html">News &amp; events</a></li></ul></div>
+      <div><h4>Get involved</h4><ul><li><a href="work.html">Our work</a></li><li><a href="ngo-connect.html">NGO Connect</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html?topic=Volunteer">Volunteer</a></li></ul></div>
       <div><h4>Registered office</h4><ul><li>34/6, 1st Floor, Banaswadi Main Road,<br>Bengaluru, Karnataka 560033</li><li><a href="contact.html">Contact us</a></li></ul></div>
     </div>
     <div class="base"><span>© <span id="yr">2026</span> 3J United Mission Federation</span><span>CIN U88900KA2026NPL221547</span></div>
   </div>
 </footer>
 <button class="to-top" id="toTop" aria-label="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-<script>setTimeout(function(){{var l=document.getElementById('loader');if(l)l.remove();document.body.classList.add('ready')}},6000)</script>
+<script src="assets/js/loader.js" defer></script>
 <script src="assets/js/main.js" defer></script>
 </body>
 </html>
@@ -140,10 +176,11 @@ PAGES = {
                        banner=("Many hands, <span class=\"warm\">one light</span>", "Who we are, what we believe, and the people who guide the federation.", "About", (("overview","Overview"),("values","Values"),("journey","Journey"),("board","Board"),("policies","Policies")))),
     "work.html": dict(title="Our Work", desc="The programmes of 3J United Mission Federation: outreach, education, health and livelihoods.",
                       banner=("Where the light <span class=\"warm\">reaches</span>", "The programmes we run with our members and partners, close to the people they serve.", "Our Work", (("programmes","Programmes"),("standards","Our standards"),("process","How we work")))),
+    "ngo-connect.html": dict(title="NGO Connect", full_title="NGO Connect | 3J United Mission Federation",
+                             desc="NGO Connect: submit a project funding or support request to 3J United Mission Federation.",
+                             hero=("NGO Connect", "Your mission deserves <span class=\"warm\">a partner.</span>", "Are you an NGO with a project that needs funding or support? Tell us what you're building. We'll connect you with the right people.", (("#request","Submit a request","btn-accent",True),("#how","How it works","btn-ghost",False)))),
     "federation.html": dict(title="Federation", desc="The 3J United Mission Federation network: chapters, member organisations and how to join.",
                             banner=("One hub. <span class=\"warm\">Many lights.</span>", "A growing family of chapters and member organisations, rising together.", "Federation", (("network","Network"),("benefits","Why join"),("tiers","Membership types"),("join","How to join")))),
-    "news.html": dict(title="News & Events", desc="News, stories and events from 3J United Mission Federation.",
-                      banner=("News &amp; <span class=\"warm\">events</span>", "Stories from the field, announcements and ways to join us in person.", "News", (("featured","Featured"),("latest","Latest"),("subscribe","Subscribe")))),
     "careers.html": dict(title="Careers", desc="Work and volunteer with 3J United Mission Federation.",
                          banner=("Carry the <span class=\"warm\">light</span> with us", "Roles, volunteering and how to apply.", "Careers", (("why","Why join"),("roles","Opportunities"),("process","Hiring process"),("apply","Apply")))),
     "contact.html": dict(title="Contact", desc="Contact 3J United Mission Federation in Bengaluru.",
@@ -179,8 +216,8 @@ ALL_HASHES = set()
 for fn, m in PAGES.items():
     body = (SRC / fn).read_text() if "error" not in m else ERROR_BODY.replace("{{CODE}}", str(m["error"]))
     body = body.replace("{{SCENE_HOME}}", scene()).replace("{{ARROW}}", ARROW)
-    top = banner(*m["banner"]) if "banner" in m else ""
-    html = head(m["title"], m["desc"], m.get("home"), fn[:-5]) + header(fn) + f'<main id="main">\n  {top}\n{body}\n</main>\n' + FOOTER
+    top = banner(*m["banner"]) if "banner" in m else (hero_banner(*m["hero"]) if "hero" in m else "")
+    html = head(m["title"], m["desc"], m.get("home"), fn[:-5], m.get("full_title")) + header(fn) + f'<main id="main">\n  {top}\n{body}\n</main>\n' + FOOTER
     if "error" in m:
         html = html.replace('<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"')
         html = html.replace('<html lang="en" data-page=', '<html lang="en" data-error data-page=', 1)
