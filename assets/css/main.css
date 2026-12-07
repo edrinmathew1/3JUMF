@@ -43,6 +43,7 @@
 ::view-transition-new(waves){height:100%;object-fit:cover;object-position:50% 100%}
 ::view-transition-old(cursor),::view-transition-new(cursor){animation:none}
 ::view-transition-old(cursor){display:none}
+html.has-cursor::view-transition,html.has-cursor::view-transition-group(*),html.has-cursor::view-transition-image-pair(*),html.has-cursor::view-transition-old(*),html.has-cursor::view-transition-new(*){cursor:none!important}
 @keyframes vt-fade{from{opacity:0}}
 @keyframes vt-fade-out{to{opacity:0}}
 @keyframes vt-up-out{to{opacity:0;transform:translateY(-16px)}}
@@ -72,9 +73,9 @@ p{margin:0}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
 
 /* ---------- Custom cursor: a glowing ember with a short trail (fine pointers only) ---------- */
-.has-cursor,.has-cursor *:not(textarea):not(input:not([type="range"]):not([type="radio"]):not([type="checkbox"]):not([type="file"])){cursor:none!important}
-.has-cursor input:not([type="range"]):not([type="radio"]):not([type="checkbox"]):not([type="file"]),.has-cursor textarea{cursor:text!important}
-.ember,.spark{position:fixed;left:0;top:0;z-index:998;pointer-events:none;border-radius:50%;will-change:transform}
+.has-cursor,.has-cursor *{cursor:none!important}
+.has-cursor input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="submit"]):not([type="button"]),.has-cursor textarea{cursor:text!important}
+.ember,.spark{position:fixed;left:0;top:0;z-index:1001;pointer-events:none;border-radius:50%;will-change:transform}
 .ember{width:14px;height:14px;margin:-7px 0 0 -7px;opacity:0;transition:opacity .25s}
 .ember{view-transition-name:cursor}
 .ember i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 38%,#FFF6DC 0%,#FFC65C 38%,#F26A16 78%);box-shadow:0 0 12px 3px rgba(255,150,50,.55),0 0 0 1px rgba(19,33,90,.15);transition:transform .3s var(--ease)}

@@ -69,8 +69,8 @@
     [ember, ...sparks.map(s => s.el)].forEach(el => { el.setAttribute('aria-hidden', 'true'); body.append(el); });
     let px = -50, py = -50, running = false, idle;
     const setHover = t => {
-      ember.classList.toggle('text', !!(t && t.closest('textarea,input:not([type="range"]):not([type="radio"]):not([type="checkbox"]):not([type="file"])')));
-      ember.classList.toggle('hover', !!(t && t.closest('a,button,summary,label,[role="tab"],select,input[type="range"],input[type="radio"],input[type="checkbox"]')));
+      ember.classList.toggle('text', !!(t && t.closest('textarea,input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="submit"]):not([type="button"])')));
+      ember.classList.toggle('hover', !!(t && t.closest('a,button,summary,label,[role="tab"],select,input[type="range"],input[type="radio"],input[type="checkbox"],input[type="file"],input[type="submit"],input[type="button"]')));
     };
     // Carry the cursor's position over from the previous page so it never blinks out
     try {
@@ -107,10 +107,13 @@
     addEventListener('pointerdown', e => {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
       px = e.clientX; py = e.clientY; saveCur();
+      doc.classList.remove('cursor-out');
       if (e.button === 0) ember.classList.add('down');
     });
     ['pointerup', 'pointercancel', 'blur'].forEach(ev => addEventListener(ev, () => ember.classList.remove('down')));
-    document.addEventListener('pointerover', e => setHover(e.target));
+    document.addEventListener('pointerover', e => { doc.classList.remove('cursor-out'); setHover(e.target); });
+  } else {
+    doc.classList.remove('has-cursor');
   }
 
   /* ---------- Header, parallax, back-to-top ---------- */
