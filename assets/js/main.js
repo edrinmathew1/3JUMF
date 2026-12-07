@@ -83,7 +83,8 @@
         requestAnimationFrame(() => setHover(document.elementFromPoint(px, py)));
       }
     } catch (e) {}
-    addEventListener('pagehide', () => { try { sessionStorage.setItem('umf-cur', JSON.stringify({ x: px, y: py })); } catch (e) {} });
+    const saveCur = () => { try { sessionStorage.setItem('umf-cur', JSON.stringify({ x: px, y: py })); } catch (e) {} };
+    addEventListener('pagehide', saveCur);
     const loop = () => {
       let lx = px, ly = py, moving = false;
       for (const s of sparks) {
@@ -103,7 +104,11 @@
       if (!running && !eco()) { running = true; requestAnimationFrame(loop); }
     }, { passive: true });
     document.addEventListener('pointerleave', () => doc.classList.add('cursor-out'));
-    addEventListener('pointerdown', e => { if (e.button === 0) ember.classList.add('down'); });
+    addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      px = e.clientX; py = e.clientY; saveCur();
+      if (e.button === 0) ember.classList.add('down');
+    });
     ['pointerup', 'pointercancel', 'blur'].forEach(ev => addEventListener(ev, () => ember.classList.remove('down')));
     document.addEventListener('pointerover', e => setHover(e.target));
   }

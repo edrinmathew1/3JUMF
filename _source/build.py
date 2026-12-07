@@ -120,7 +120,7 @@ def head(title, desc, home, page, full_title=None):
 <link rel="preload" as="image" href="assets/img/emblem.webp">
 <style>{LOADER_CSS}</style>
 <link rel="stylesheet" href="assets/css/main.css">
-<script>var d=document.documentElement;d.classList.add('js');d.style.setProperty('--clock',(-(Date.now()/1000)%86400).toFixed(3)+'s');(function(){{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],t=n?n.type:(performance.navigation&&performance.navigation.type===1?'reload':'navigate'),r=false;try{{r=!!document.referrer&&new URL(document.referrer).origin===location.origin}}catch(e){{}}if(t==='reload'||(t==='navigate'&&!r&&!document.prerendering)){{d.classList.add('show-loader','loading');window.__umfLoaderStart=performance.now()}}}})();</script>
+<script>var d=document.documentElement;d.classList.add('js');d.style.setProperty('--clock',(-(Date.now()/1000)%86400).toFixed(3)+'s');try{{if(matchMedia('(pointer:fine) and (hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&sessionStorage.getItem('umf-cur'))d.classList.add('has-cursor')}}catch(e){{}}(function(){{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],t=n?n.type:(performance.navigation&&performance.navigation.type===1?'reload':'navigate'),r=false;try{{r=!!document.referrer&&new URL(document.referrer).origin===location.origin}}catch(e){{}}if(t==='reload'||(t==='navigate'&&!r&&!document.prerendering)){{d.classList.add('show-loader','loading');window.__umfLoaderStart=performance.now()}}}})();</script>
 <script type="speculationrules">{{"prerender":[{{"where":{{"href_matches":"/*.html"}},"eagerness":"moderate"}}]}}</script>
 </head>
 <body>

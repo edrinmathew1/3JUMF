@@ -48,11 +48,12 @@
 
   <section class="band alt lazy" id="request">
     <div class="wrap">
-      <div class="head">
-        <div><span class="kicker" data-reveal>Submit a request</span><h2 data-reveal style="--d:1">Tell us what you're building</h2></div>
-        <p class="lede" data-reveal style="--d:2">Complete the form below and we will review your request within [10] working days.</p>
-      </div>
-      <form class="form request-form" data-form data-endpoint="api/send.php" novalidate data-reveal style="--d:1">
+      <div class="request-shell">
+        <div class="head">
+          <div><span class="kicker" data-reveal>Submit a request</span><h2 data-reveal style="--d:1">Tell us what you're building</h2></div>
+          <p class="lede" data-reveal style="--d:2">Complete the form below and we will review your request within [10] working days.</p>
+        </div>
+        <form class="form request-form" data-form data-endpoint="api/send.php" novalidate data-reveal style="--d:1">
         <p class="form-sec first">Organisation</p>
         <div class="f half"><label for="nc-org">Organisation name</label><input id="nc-org" name="org_name" autocomplete="organization" required><span class="msg"></span></div>
         <div class="f half"><label for="nc-location">City and State</label><input id="nc-location" name="location" placeholder="e.g. Bengaluru, Karnataka" required><span class="msg"></span></div>
@@ -128,6 +129,7 @@
           <div><h3>Request received</h3><p>Thank you. Your request has been received. We'll get back to you within [10] working days.</p></div>
         </div>
       </form>
+      </div>
     </div>
   </section>
 

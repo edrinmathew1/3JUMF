@@ -36,7 +36,7 @@ ServerSignature Off
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-uEwv1rKGYbxTSH5Udg/evVnglBpnSx4MeRE+sWDEP4U=' 'sha256-yuoFg8ZcOezYnmT4D3SincCuLgbi6ujVgta2ndjQLlc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-m66Ag9CBS8/t/Jr0oOZVpOBZvRqwtI8JVZ/C7zI8rKg=' 'sha256-yuoFg8ZcOezYnmT4D3SincCuLgbi6ujVgta2ndjQLlc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
   # Turn on once HTTPS works on the final domain (browsers will then refuse plain http for a year):
   # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
   Header unset X-Powered-By

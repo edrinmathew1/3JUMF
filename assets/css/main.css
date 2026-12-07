@@ -72,8 +72,8 @@ p{margin:0}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
 
 /* ---------- Custom cursor: a glowing ember with a short trail (fine pointers only) ---------- */
-.has-cursor,.has-cursor a,.has-cursor button,.has-cursor summary,.has-cursor label,.has-cursor select,.has-cursor input[type="range"],.has-cursor input[type="radio"],.has-cursor input[type="checkbox"],.has-cursor input[type="file"]{cursor:none}
-.has-cursor input:not([type="range"]):not([type="radio"]):not([type="checkbox"]):not([type="file"]),.has-cursor textarea{cursor:text}
+.has-cursor,.has-cursor *:not(textarea):not(input:not([type="range"]):not([type="radio"]):not([type="checkbox"]):not([type="file"])){cursor:none!important}
+.has-cursor input:not([type="range"]):not([type="radio"]):not([type="checkbox"]):not([type="file"]),.has-cursor textarea{cursor:text!important}
 .ember,.spark{position:fixed;left:0;top:0;z-index:998;pointer-events:none;border-radius:50%;will-change:transform}
 .ember{width:14px;height:14px;margin:-7px 0 0 -7px;opacity:0;transition:opacity .25s}
 .ember{view-transition-name:cursor}
@@ -131,11 +131,11 @@ p{margin:0}
 .hdr.solid .brand b,.menu-open .brand b{color:var(--brand);border-color:var(--line)}
 @media (max-width:420px){.brand b{display:none}}
 .nav{display:flex;align-items:center;gap:2px}
-.nav a{position:relative;padding:10px 13px;text-decoration:none;color:#fff;font-weight:500;font-size:15px;transition:color .25s}
+.nav a{position:relative;padding:10px clamp(8px,.9vw,12px);text-decoration:none;color:#fff;font-weight:500;font-size:15px;white-space:nowrap;transition:color .25s}
 .hdr.solid .nav a{color:var(--ink)}
-.nav a:not(.btn)::after{content:"";position:absolute;left:13px;right:13px;bottom:4px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.nav a:not(.btn)::after{content:"";position:absolute;left:clamp(8px,.9vw,12px);right:clamp(8px,.9vw,12px);bottom:4px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
 .nav a:not(.btn):hover::after,.nav a[aria-current="page"]::after{transform:scaleX(1)}
-.nav .btn{margin-left:12px;min-height:44px;padding:0 20px;color:var(--ink)!important}
+.nav .btn{margin-left:10px;min-height:44px;padding:0 18px;color:var(--ink)!important}
 .burger{display:none;width:48px;height:48px;border:0;border-radius:14px;background:rgba(255,255,255,.92);cursor:pointer;align-items:center;justify-content:center}
 .burger span,.burger span::before,.burger span::after{display:block;width:20px;height:2px;background:var(--ink);border-radius:2px;position:relative;transition:transform .35s var(--ease),background-color .2s}
 .burger span::before,.burger span::after{content:"";position:absolute;left:0}
@@ -143,7 +143,7 @@ p{margin:0}
 .menu-open .burger span{background:transparent}
 .menu-open .burger span::before{transform:translateY(6px) rotate(45deg)}
 .menu-open .burger span::after{transform:translateY(-6px) rotate(-45deg)}
-@media (max-width:980px){
+@media (max-width:1080px){
   .burger{display:inline-flex}
   .nav{will-change:opacity,transform;position:fixed;inset:76px 0 auto;height:calc(100svh - 76px);overflow:auto;background:var(--bg);flex-direction:column;align-items:stretch;padding:20px max(20px,4vw) 32px;gap:0;opacity:0;visibility:hidden;transform:translate3d(0,-12px,0);transition:opacity .3s,transform .4s var(--ease),visibility 0s .4s}
   .menu-open .nav{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .4s var(--ease)}
@@ -376,7 +376,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand-2)
 .info dd{margin:2px 0 0;font-size:17px}
 
 /* NGO Connect request form + Budget slider */
-.request-form{max-width:860px;gap:20px 18px}
+.request-shell{max-width:860px;margin-inline:auto}
+.request-shell .head{margin-bottom:36px}
+.request-form{width:100%;gap:20px 18px}
 .form-sec{grid-column:span 2;margin:8px 0 -4px;padding-top:18px;border-top:1px solid var(--line);font:700 12px var(--display);letter-spacing:.09em;text-transform:uppercase;color:var(--accent-ink)}
 .form-sec.first{margin-top:0;padding-top:0;border-top:0}
 .char-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
